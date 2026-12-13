@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>בין שני זמנים: סימולציה בנושא זכויות הילד</title>
+<meta name="claude:search" content="סימולציה אינטראקטיבית בעברית לבני נוער על זכויות הילד. בהתחלה בוחרים שם ומגדר ואת התקופה: ילד מימינו או ילד עובד ממפעל טקסטיל ב־1842. אחר כך מתכתבים בצ'אט, עם הצעות תשובה או בכתיבה חופשית, עם הדמות מהצד השני של הזמן, ובסוף מקבלים סיכום זכויות לפי אמנת האו״ם ושאלת רפלקציה. עיצוב מינימליסטי ועכשווי. דומה לסיפור אינטראקטיבי חינוכי.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f6;--fg:#14202e;--mut:#566273;--card:#fff;--line:#d5dae0;--now:#0f6b73;--past:#9a7424;--pastbg:#ece7da;--nowbg:#dcebec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1318;--fg:#e6e9ee;--mut:#9aa6b6;--card:#171e26;--line:#2a3441;--now:#5fc0c8;--past:#d4ab52;--pastbg:#2a261b;--nowbg:#13292b}}
+:root[data-theme="dark"]{--bg:#0e1318;--fg:#e6e9ee;--mut:#9aa6b6;--card:#171e26;--line:#2a3441;--now:#5fc0c8;--past:#d4ab52;--pastbg:#2a261b;--nowbg:#13292b}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Heebo,system-ui,sans-serif;line-height:1.6;font-size:17px}
+#app{max-width:640px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:clamp(2rem,7vw,3rem);font-weight:800;line-height:1.1;margin:6vh 0 16px;letter-spacing:-.01em}
+h2{font-size:1.4rem;font-weight:600;margin:20px 0 8px}
+p{margin:0 0 16px;color:var(--mut)}
+.lead{font-size:1.1rem;max-width:34em}
+label.f{display:block;font-weight:600;margin:22px 0 8px}
+input[type=text],input[type=password],textarea{width:100%;padding:12px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px}
+textarea{resize:vertical;min-height:110px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:120px;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--fg);background:var(--fg);color:var(--bg)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.btn{padding:13px 22px;border:1px solid var(--fg);background:transparent;color:var(--fg);border-radius:6px;font:inherit;cursor:pointer}
+.btn.solid{background:var(--fg);color:var(--bg)}.btn:disabled{opacity:.4;cursor:default}
+.go{margin-top:28px}
+details{margin-top:24px}summary{cursor:pointer;color:var(--mut)}
+.err{color:#b3261e;margin-top:10px}
+@media (prefers-color-scheme:dark){.err{color:#ff8a80}}
+.stage{display:flex;justify-content:space-between;align-items:flex-end;padding:8px 4px 14px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.who{display:flex;align-items:center;gap:10px;opacity:.5;transition:opacity .3s}
+.who.on{opacity:1}.who svg{width:42px;height:42px}
+.who small{display:block;color:var(--mut);font-size:.8rem;line-height:1.2}.who strong{font-weight:600}
+.now{color:var(--now)}.past{color:var(--past)}
+.bridge{flex:1;height:1px;margin:0 14px 18px;background:linear-gradient(90deg,var(--now),var(--past))}
+.dots{display:flex;gap:6px;padding:12px 4px 4px}.dots i{height:3px;flex:1;background:var(--line);transition:background .4s}.dots i.d{background:var(--fg)}
+.tray{display:flex;gap:6px;flex-wrap:wrap;padding:4px;color:var(--mut);font-size:.85rem;align-items:center;min-height:30px}
+.tray i{font-style:normal;border:1px solid var(--now);color:var(--now);border-radius:20px;padding:1px 10px}
+.chat{display:flex;flex-direction:column;gap:12px;padding:12px 0}
+.b{max-width:86%;padding:12px 16px;border-radius:4px 16px 16px 16px;animation:in .3s;color:var(--fg);white-space:pre-wrap}
+.b.now{background:var(--nowbg);align-self:flex-start}
+.b.past{background:var(--pastbg);align-self:flex-start}
+.b.me{align-self:flex-end;border-radius:16px 4px 16px 16px;background:var(--card);border:1px solid var(--line)}
+.b.ty{display:flex;gap:5px;width:64px}.ty i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}.ty i:nth-child(2){animation-delay:.2s}.ty i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.card{border-inline-start:4px solid var(--now);background:var(--card);padding:12px 16px;border-radius:2px 6px 6px 2px;animation:in .4s;margin:6px 0}
+.card b{display:block;color:var(--now)}.card span{color:var(--mut);font-size:.95rem}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px;border-top:1px solid var(--line);margin-top:8px}
+.row{display:flex;gap:8px;align-items:flex-end}.row textarea{min-height:48px;height:48px;resize:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.chip{padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:18px;font:inherit;font-size:.9rem;cursor:pointer;text-align:right}.chip:hover{border-color:var(--fg)}
+.sum{display:grid;gap:10px;margin:20px 0}
+.note{font-size:.9rem;border-top:1px solid var(--line);padding-top:14px;margin-top:20px}
+.lnk{background:none;border:0;color:var(--mut);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline;padding:6px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var CONFIG={PROXY_URL:"",MODEL:"claude-sonnet-5-5"};
+/* PROXY_URL: כתובת ה-Worker (אופציונלי, ראו README). בלי חיבור ל-AI השיחה מתנהלת בתשובות מוכנות מראש. */
+var R={32:["סעיף 32","הגנה מפני ניצול כלכלי ומעבודה שמסכנת את הילד או מונעת ממנו ללמוד."],24:["סעיף 24","הזכות לבריאות ולהגנה מפני פגיעה."],28:["סעיף 28","הזכות לחינוך."],31:["סעיף 31","הזכות למנוחה, למשחק ולפנאי."],12:["סעיף 12","הזכות להישמע, ושדעתו של הילד תילקח בחשבון."]};
+var T=[[32,"working hours, the early start, pay, and who decided the child should work"],[24,"safety and health at work, injuries, tiredness, who cares if a child gets hurt"],[28,"school, learning to read, and time to study"],[31,"rest, play, and free time"],[12,"being listened to, and what the child wants for their future"]];
+var NAMES={now:{f:"מאיה",m:"איתי"},past:{f:"מרי",m:"תומאס"}};
+/* תוכן מוכן מראש. {זכר|נקבה} = לפי מגדר הדמות. [זכר|נקבה] = לפי מגדר המשתמש. @n = שם הדמות, @u = שם המשתמש. */
+var C={
+past:[
+{o:"היי, אני @n. אני עדיין לא {מאמין|מאמינה} שאפשר לדבר ככה מעבר לשנים. אני {קם|קמה} בחמש, המכונה במפעל מתחילה בשש ולא עוצרת עד שמונה בערב.",c:[["בשש בבוקר? מי החליט על זה?","ההורים שלי. אנחנו צריכים את הכסף. אף אחד לא שאל אותי."],["אצלי בשש בבוקר עוד ישנים.","ישנים… אני כבר לא {זוכר|זוכרת} איך זה מרגיש."]],g:"@u, אצלנו אף אחד לא שואל אם רוצים לעבוד. פשוט עובדים."},
+{o:"אני {זוחל|זוחלת} מתחת למכונות כשהן עובדות, לנקות את הסיבים. לחבר שלי נפצעה היד, ולמחרת הוא חזר לעבודה.",c:[["איך אפשר לחזור לעבוד ככה?","אם לא באים, מישהו אחר ממלא את המקום. תמיד יש מישהו."],["אצלנו יש חוקים שמחייבים לשמור על ביטחון.","חוקים? ומי בודק אותם?"]],g:"אנחנו לומדים להיזהר לבד. אף אחד לא מסביר, פשוט רואים מה קרה לאחרים."},
+{o:"לא למדתי לקרוא כמו שצריך. אין לי זמן, וגם אין מי שילמד אותי.",c:[["רוצה שאקריא לך משהו?","הייתי רוצה. רק שבקרוב הצפירה קוראת לי חזרה."],["אצלנו ללמוד זו חובה, שנים רבות.","חובה… אצלי זה משהו שאחרים מקבלים."]],g:"@u, אם הייתי יכול ללמוד, אולי הייתי עושה משהו אחר בחיים. {אני לא יודע|אני לא יודעת}."},
+{o:"יום אחד בשבוע, ביום ראשון, אני {יוצא|יוצאת} לשחק בחוץ.",c:[["מה [אתה משחק|את משחקת]?","אבנים, חבל, מה שיש. אבל אני תמיד {עייף|עייפה} מדי."],["אצלנו מתלוננים כשיש יותר מדי שיעורי בית.","לכל אחד העולם שלו. [תספר|תספרי] לי, יש לכם זמן פשוט לשבת בלי לעשות כלום?"]],g:"מנוחה היא דבר נדיר. כשיש לי רגע, אני {נשכב|נשכבת} ו{מסתכל|מסתכלת} על השמיים."},
+{o:"אף אחד לא שאל אותי אי פעם מה אני רוצה.",c:[["אז מה [אתה רוצה|את רוצה]?","להיות נגר. לבנות דברים שיישארו."],["בימינו ילדים יכולים להגיד את דעתם. זה כתוב באמנה.","שמישהו כתב שמה שאני אומר חשוב… הלוואי."]],g:"@u, אני לא {רגיל|רגילה} שמישהו מקשיב. תודה שהקשבת."}],
+now:[
+{o:"היי, אני @n, {בן|בת} 15 מתל אביב, 2026. אני עדיין לא {מאמין|מאמינה} שאפשר לדבר ככה מעבר לשנים. אני {קם|קמה} בשבע לבית הספר. איך נראה היום שלך?",c:[["אני [קם|קמה] בחמש ו[עובד|עובדת] עד הערב.","עד הערב? [בן כמה אתה|בת כמה את]? אצלנו זה לא חוקי."],["זה מה שיש. כולם עובדים.","כולם? גם ילדים בני שתים עשרה?"]],g:"וואו, @u. אני מנסה לדמיין את זה ולא {מצליח|מצליחה}."},
+{o:"ומה עם הבטיחות? מישהו דואג שלא [תיפצע|תיפצעי]?",c:[["ידיים נפצעות. ממשיכים לעבוד.","זה מזעזע. אצלנו יש בדיקות, ומי שאחראי הוא המבוגר, לא הילד."],["אנחנו לומדים להיזהר לבד.","אבל ילד לא אמור להיות אחראי על הבטיחות של עצמו."]],g:"אצלנו יש חוקים שמגנים על ילדים בעבודה. אני {שמח|שמחה} שסיפרת."},
+{o:"[אתה הולך|את הולכת] לבית ספר?",c:[["אין לי זמן. אני כמעט לא [יודע|יודעת] לקרוא.","אצלנו חובה ללמוד, וקשה לי לדמיין שזה לא ברור מאליו."],["מה לומדים שם?","קריאה, חשבון, מדעים. וגם איך לחשוב בעצמך."]],g:"ללמוד זו זכות של כל ילד. הלוואי שהיית [יכול|יכולה] ללמוד, @u."},
+{o:"ומה [אתה עושה|את עושה] בזמן הפנוי?",c:[["ישן, בעיקר.","ילד צריך גם לשחק. זה כתוב באמנה, ממש."],["ביום ראשון אני [משחק|משחקת] בחוץ.","יום אחד בשבוע? אצלנו יש הפסקות כל יום."]],g:"ילדים צריכים זמן לשחק ולנוח, @u. זה לא פינוק, זה צורך."},
+{o:"אם היית [יכול|יכולה] לבקש משהו אחד, מה זה היה?",c:[["שישאלו אותי מה אני רוצה.","זה בדיוק סעיף 12. לשמוע ילדים."],["שאוכל ללמוד מקצוע.","יש לך זכות לחלום. ואני מקווה ש[תקבל|תקבלי] אותה."]],g:"תודה ששיתפת, @u. מה שביקשת חשוב, ואני {שמח|שמחה} ששמעתי."}]
+};
+var P='<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M10 64c0-17 10-26 22-26s22 9 22 26z"/>';
+var AVN=P+'</svg>',AVP=P+'<path d="M19 17c2-10 24-10 26 0z" opacity=".55"/></svg>';
+var app=document.getElementById("app"),st,hist,sample=null,busy=false,apiKey="";
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function $(i){return document.getElementById(i)}
+function fmt(t){return t.replace(/@n/g,st.n.name).replace(/@u/g,st.u.name).replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,a,b){return st.n.g=="m"?a:b}).replace(/\[([^|\]]*)\|([^\]]*)\]/g,function(_,a,b){return st.u.g=="m"?a:b})}
+async function parseRes(r,get){
+  if(r.status==401||r.status==403)throw{code:"auth"};
+  if(r.status==429)throw{code:"rate_limited"};
+  if(!r.ok)throw{code:"http"};
+  var d=await r.json();return{text:get(d)||""};
+}
+async function viaKey(msgs){
+  var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:CONFIG.MODEL,max_tokens:400,messages:msgs})});
+  return parseRes(r,function(d){return d.content&&d.content[0]&&d.content[0].text});
+}
+async function viaProxy(msgs){
+  var r=await fetch(CONFIG.PROXY_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:msgs})});
+  return parseRes(r,function(d){return d.text});
+}
+async function getProvider(){
+  try{if(window.claude&&claude.use){var c=await claude.use("sample");if(c)return c}}catch(e){}
+  if(CONFIG.PROXY_URL)return viaProxy;
+  if(apiKey)return viaKey;
+  return null;
+}
+function seg(opts,val){
+  var d=h("div","seg");d.dataset.v=val;
+  opts.forEach(function(o){var b=h("button",0,o[1]);b.type="button";b.setAttribute("aria-pressed",o[0]==val);
+    b.onclick=function(){d.dataset.v=o[0];[].forEach.call(d.children,function(c){c.setAttribute("aria-pressed",c===b)})};d.appendChild(b)});
+  return d;
+}
+function home(){
+  app.innerHTML="";
+  app.appendChild(h("h1",0,"בין שני זמנים"));
+  app.appendChild(h("p","lead","שיחה בין שני ילדים שמפרידות ביניהם יותר ממאה שמונים שנה. קודם נכיר אותך, ואז תתכתב עם הדמות מהצד השני של הזמן."));
+  var nm=h("input");nm.type="text";nm.id="nm";nm.maxLength=20;nm.setAttribute("aria-label","השם שלך");nm.placeholder="השם שלך";
+  var l1=h("label","f","איך קוראים לך?");l1.setAttribute("for","nm");
+  var g1=seg([["f","בת"],["m","בן"]],"f");
+  var e1=seg([["now","ילד או ילדה מימינו (2026)"],["past","ילד או ילדה עובדים בשנת 1842"]],"now");
+  var g2=seg([["f","בת"],["m","בן"]],"m");
+  app.appendChild(l1);app.appendChild(nm);
+  app.appendChild(h("label","f","אני"));app.appendChild(g1);
+  app.appendChild(h("label","f","אני רוצה להיות"));app.appendChild(e1);
+  app.appendChild(h("label","f","הדמות שאפגוש היא"));app.appendChild(g2);
+  var keyIn=null;
+  if(!CONFIG.PROXY_URL){var det=h("details");det.appendChild(h("summary",0,"חיבור ל-AI (אופציונלי)"));
+    keyIn=h("input");keyIn.type="password";keyIn.autocomplete="off";keyIn.placeholder="Anthropic API key";keyIn.setAttribute("aria-label","מפתח API");
+    det.appendChild(h("p","note","בלי חיבור, השיחה מתנהלת בתשובות מוכנות מראש. עם מפתח מתקבלת שיחה חיה שמגיבה לכל מה שנכתב. המפתח נשמר בזיכרון הדפדפן בלבד. לשימוש בכיתה מומלץ שרת ביניים (ראו README)."));det.appendChild(keyIn);app.appendChild(det)}
+  var go=h("button","btn solid go","להתחיל את השיחה");
+  var er=h("div","err");er.setAttribute("role","alert");
+  go.onclick=async function(){
+    var name=nm.value.trim();er.textContent="";
+    if(!name){er.textContent="כתוב או כתבי איך קוראים לך.";nm.focus();return}
+    go.disabled=true;
+    apiKey=keyIn?keyIn.value.trim():"";
+    sample=await getProvider();
+    var ue=e1.dataset.v,ne=ue=="now"?"past":"now";
+    st={u:{name:name,g:g1.dataset.v,era:ue},n:{g:g2.dataset.v,era:ne},i:0,c:0,got:[],ai:!!sample};
+    st.n.name=NAMES[ne][st.n.g];
+    start();
+  };
+  app.appendChild(go);app.appendChild(er);
+  app.appendChild(h("p","note","הסימולציה מבוססת על אמנת האו״ם לזכויות הילד. הדמויות מדומיינות, וההקשר ההיסטורי מבוסס על התקופה."));
+}
+function sys(){
+  var u=st.u,n=st.n,past=n.era=="past";
+  return "You are role-playing "+n.name+", a "+(n.g=="f"?"girl":"boy")+" "+(past?"aged 12, a child worker in a Manchester cotton mill in 1842 (Industrial Revolution). You have never heard of children's rights. You speak simply, with period-appropriate details (long shifts, cleaning machinery, low pay, little school, Sundays off) and no modern concepts.":"aged 15, living in Tel Aviv in 2026. You are curious, warm and not preachy, and you know about the UN Convention on the Rights of the Child (1989) from school.")+
+  "\nThe user is "+u.name+", a "+(u.g=="f"?"girl":"boy")+(u.era=="past"?" aged 12, a child worker from 1842.":" aged about 15, from 2026.")+" You are chatting across time in an online chat, inside a school simulation about children's rights for teens aged 12-18."+
+  "\nRules: Reply only in Hebrew with correct gender grammar (you are "+(n.g=="f"?"female":"male")+", the user is "+(u.g=="f"?"female":"male")+"). Use the user's name occasionally. Each reply is 1-3 short sentences in a natural chat voice: no emojis, no lists, no preaching, no graphic violence. Stay in character and never mention AI or a simulation. React to what the user actually wrote, and sometimes ask a question back. If the user goes off-topic or writes something inappropriate, steer back gently in character. Keep historical facts accurate, and be vague when unsure. The conversation moves through topics in order; follow the stage note in square brackets, and never reveal it.";
+}
+function note(){return "\n[Stage note, not from the user: current topic is "+T[st.i][1]+". Answer what the user said first, then steer gently toward the topic if needed."+(st.c>=2?" This is the last exchange on this topic, so wrap it up naturally without opening a new topic.":"")+"]"}
+function shell(){
+  var u=st.u,n=st.n;app.innerHTML="";
+  function w(p,id){var d=h("div","who "+p.era);d.id=id;d.innerHTML=(p.era=="past"?AVP:AVN)+"<div><strong></strong><small>"+(p.era=="past"?"1842":"2026")+"</small></div>";d.querySelector("strong").textContent=p.name;return d}
+  var s=h("div","stage");s.appendChild(w(u,"w-u"));s.appendChild(h("div","bridge"));s.appendChild(w(n,"w-n"));app.appendChild(s);
+  var d=h("div","dots");d.id="dots";for(var i=0;i<5;i++)d.appendChild(h("i"));app.appendChild(d);
+  var t=h("div","tray","אוסף הזכויות שלך ריק עדיין");t.id="tray";app.appendChild(t);
+  var c=h("div","chat");c.id="chat";app.appendChild(c);
+  var bar=h("div","bar");bar.id="bar";
+  var ch=h("div","chips");ch.id="chips";bar.appendChild(ch);
+  var row=h("div","row"),ta=h("textarea");ta.id="msg";ta.rows=1;ta.setAttribute("aria-label","ההודעה שלך");ta.placeholder="כתוב כאן ולחץ Enter לשליחה";
+  var sd=h("button","btn solid","שליחה");sd.id="sd";
+  ta.onkeydown=function(e){if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+  sd.onclick=function(){send()};row.appendChild(ta);row.appendChild(sd);bar.appendChild(row);
+  var fin=h("button","lnk","לסיים ולעבור לסיכום");fin.id="fin";fin.hidden=true;fin.onclick=end;bar.appendChild(fin);
+  app.appendChild(bar);
+}
+function bub(cls,txt){var b=h("div","b "+cls,txt);$("chat").appendChild(b);b.scrollIntoView({behavior:"smooth",block:"end"});return b}
+function setBusy(v){busy=v;$("msg").disabled=v;$("sd").disabled=v;if(!v&&!$("bar").hidden)$("msg").focus()}
+function speak(on){$("w-n").classList.toggle("on",on);$("w-u").classList.toggle("on",!on)}
+function typing(){var b=h("div","b ty "+st.n.era);b.innerHTML="<i></i><i></i><i></i>";$("chat").appendChild(b);b.scrollIntoView({behavior:"smooth",block:"end"});return b}
+async function npcSay(txt){
+  setBusy(true);speak(true);var b=typing();
+  await sleep(Math.min(600+txt.length*14,1600));
+  b.className="b "+st.n.era;b.textContent=txt;b.scrollIntoView({behavior:"smooth",block:"end"});
+  speak(false);setBusy(false);
+}
+async function turn(content,shown,fb){
+  hist.push({role:"user",content:content});
+  if(shown)bub("me",shown);
+  setBusy(true);speak(true);var b=typing();
+  try{
+    var r=await sample(hist.map(function(x){return{role:x.role,content:x.content}}),{cache:false});
+    var tx=(r&&r.text||"").trim();if(!tx)throw{code:"empty"};
+    hist.push({role:"assistant",content:tx});
+    b.className="b "+st.n.era;b.textContent=tx;b.scrollIntoView({behavior:"smooth",block:"end"});
+    speak(false);setBusy(false);after();
+  }catch(e){
+    b.remove();speak(false);setBusy(false);st.ai=false;hist=null;
+    $("chat").appendChild(h("p","note",e&&e.code=="auth"?"המפתח לא התקבל, ממשיכים עם תשובות מוכנות מראש.":"החיבור ל-AI לא זמין כרגע, ממשיכים עם תשובות מוכנות מראש."));
+    fb();
+  }
+}
+function dots(){var d=$("dots").children;for(var k=0;k<5;k++)d[k].className=k<=st.i?"d":""}
+async function openScene(){
+  dots();await npcSay(fmt(C[st.n.era][st.i].o));
+  var box=$("chips");box.innerHTML="";
+  C[st.n.era][st.i].c.forEach(function(c,k){var b=h("button","chip",fmt(c[0]));b.onclick=function(){send(fmt(c[0]),k)};box.appendChild(b)});
+}
+async function offReply(v,k){
+  var sc=C[st.n.era][st.i];await npcSay(fmt(k!=null?sc.c[k][1]:sc.g));after();
+}
+function start(){
+  shell();hist=[];
+  if(!st.ai)$("chat").appendChild(h("p","note","השיחה כאן מבוססת על תשובות מוכנות מראש. אפשר לכתוב חופשי, אבל התגובה לטקסט חופשי תהיה כללית יותר."));
+  if(st.ai)turn(sys()+"\n\n[Stage note, not from the user: start the conversation. Introduce yourself briefly by name, say you are surprised to be talking across time, then bring up this topic from your own world and ask the user a question: "+T[0][1]+".]",null,openScene);
+  else openScene();
+}
+function send(v,k){
+  if(busy)return;
+  if(typeof v!="string"){var ta=$("msg");v=ta.value.trim();if(!v)return;ta.value=""}
+  $("chips").innerHTML="";
+  if(k==null)C[st.n.era][st.i].c.forEach(function(c,j){if(fmt(c[0])==v)k=j});
+  st.c++;
+  if(st.ai)turn(v+note(),v,function(){offReply(v,k)});
+  else{bub("me",v);offReply(v,k)}
+}
+function after(){if(st.c>=(st.ai?2:1))reveal()}
+function reveal(){
+  var r=T[st.i][0],chat=$("chat"),c=h("div","card");
+  c.appendChild(h("b",0,R[r][0]));c.appendChild(h("span",0,R[r][1]));chat.appendChild(c);
+  st.got.push(r);var t=$("tray");if(st.got.length==1)t.textContent="";t.appendChild(h("i",0,R[r][0]));
+  $("fin").hidden=false;$("bar").hidden=true;$("chips").innerHTML="";
+  var last=st.i>=4,nx=h("button","btn solid",last?"לסיכום":"להמשיך בשיחה");
+  nx.onclick=function(){nx.remove();if(last){end();return}
+    st.i++;st.c=0;$("bar").hidden=false;
+    if(st.ai)turn("[Stage note, not from the user: open a new topic: "+T[st.i][1]+". Say one or two sentences that bring it up naturally from your own world, then ask the user a question.]",null,openScene);
+    else openScene()};
+  chat.appendChild(nx);nx.scrollIntoView({behavior:"smooth",block:"end"});
+}
+function end(){
+  var u=st.u,n=st.n;app.innerHTML="";
+  app.appendChild(h("h1",0,"מה נשאר מהשיחה"));
+  app.appendChild(h("p","lead",st.got.length?"בשיחה עם "+n.name+" נגעת ב"+(st.got.length==1?"זכות אחת":st.got.length+" זכויות")+". כך הן מנוסחות באמנה:":"עוד לא הגעת לזכות מסוימת, ואפשר תמיד להתחיל מחדש ולהעמיק את השיחה."));
+  var s=h("div","sum");
+  st.got.forEach(function(r){var c=h("div","card");c.appendChild(h("b",0,R[r][0]));c.appendChild(h("span",0,R[r][1]));s.appendChild(c)});
+  app.appendChild(s);
+  app.appendChild(h("h2",0,"שאלה למחשבה"));
+  app.appendChild(h("p",0,u.era=="now"?u.name+", איזו זכות היה לך הכי קשה לדמיין שאין לך, ולמה?":u.name+", אם היית יכול לספר ל"+n.name+" דבר אחד על החיים שלך שהיא או הוא לא יודעים, מה זה היה?"));
+  var ta=h("textarea");ta.setAttribute("aria-label","התשובה שלך");ta.placeholder="כתוב כאן. התשובה נשארת רק אצלך ולא נשלחת לשום מקום.";app.appendChild(ta);
+  app.appendChild(h("p","note","בבריטניה, חוק המפעלים של 1833 היה מהחוקים הראשונים שהגבילו עבודת ילדים, והמשיכו אחריו חוקים נוספים. ההגנה על ילדים נבנתה לאט, ובאמנת האו״ם היא קיבלה מעמד עולמי ב־1989. עד היום יש בעולם יותר ממאה מיליון ילדים עובדים."));
+  var b=h("button","btn solid go","להתחיל מחדש");b.onclick=home;app.appendChild(b);
+  window.scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
